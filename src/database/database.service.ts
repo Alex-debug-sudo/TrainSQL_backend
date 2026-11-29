@@ -19,8 +19,14 @@ export class DatabaseService {
   }
 
   async executeQuery(dto: CreateDatabaseDto) {
-    const queryResult = await this.pool.query(dto.query);
-
-    return queryResult.rows;
+    const queryResult = await this.pool.query({
+      text: dto.query,
+      rowMode: 'array',
+    });
+    return {
+      columns: queryResult.fields,
+      rows: queryResult.rows,
+      rowsNumber: queryResult.rowCount,
+    };
   }
 }
