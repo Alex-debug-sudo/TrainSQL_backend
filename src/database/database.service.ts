@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Pool, Result } from 'pg';
 import { CreateDatabaseDto } from './dto/create-database.dto';
@@ -19,14 +23,20 @@ export class DatabaseService {
   }
 
   async executeQuery(dto: CreateDatabaseDto) {
-    const queryResult = await this.pool.query({
-      text: dto.query,
-      rowMode: 'array',
-    });
-    return {
-      columns: queryResult.fields,
-      rows: queryResult.rows,
-      rowsNumber: queryResult.rowCount,
-    };
+    try {
+      const queryResult = await this.pool.query(dto.query);
+
+      return {
+        rows: queryResult.rows,
+        columns: queryResult.fields,
+        rowsNumber: queryResult.rowCount,
+      };
+    } catch (error) {
+      if (error instanceof Error) {
+        throw new BadRequestException(error.message);
+      }
+
+      throw new BadRequestException('Query non valida');
+    }
   }
 }
